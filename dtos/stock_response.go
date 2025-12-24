@@ -4,14 +4,13 @@ import "time"
 
 type StockResponse struct {
 	ID          int       `json:"id"`
-	TickerID    int       `json:"ticker_id"`
 	Symbol      string    `json:"symbol"`
-	CompanyName string    `json:"company_name"`
+	CompanyName string    `json:"companyName"`
 	Action      string    `json:"action"`
-	TargetFrom  *float64  `json:"target_from"`
-	TargetTo    *float64  `json:"target_to"`
-	RatingFrom  *string   `json:"rating_from"`
-	RatingTo    *string   `json:"rating_to"`
+	TargetFrom  *float64  `json:"targetFrom"`
+	TargetTo    *float64  `json:"targetTo"`
+	RatingFrom  *string   `json:"ratingFrom"`
+	RatingTo    *string   `json:"ratingTo"`
 	Time        time.Time `json:"time"`
 }
 

@@ -67,7 +67,6 @@ func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters)
 	for i, stock := range stocks {
 		response.Data[i] = dtos.StockResponse{
 			ID:          int(stock.ID),
-			TickerID:    int(stock.TickerID),
 			Symbol:      strings.TrimSpace(*stock.Symbol),
 			CompanyName: *stock.CompanyName,
 			Action:      string(stock.Action),
