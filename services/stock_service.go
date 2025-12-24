@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"strings"
 
 	"stocks_api/db"
 	"stocks_api/dtos"
@@ -63,12 +64,11 @@ func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters)
 		Limit:   filters.Limit,
 		HasMore: hasMore,
 	}
-
 	for i, stock := range stocks {
 		response.Data[i] = dtos.StockResponse{
 			ID:          int(stock.ID),
 			TickerID:    int(stock.TickerID),
-			Symbol:      *stock.Symbol,
+			Symbol:      strings.TrimSpace(*stock.Symbol),
 			CompanyName: *stock.CompanyName,
 			Action:      string(stock.Action),
 			Time:        stock.Time.Time,
