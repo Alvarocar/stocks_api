@@ -1,23 +1,26 @@
-package routes
+package stocks
 
 import (
 	"net/http"
 
-	"stocks_api/dtos"
-	"stocks_api/services"
+	"stocks_api/db"
+	"stocks_api/stocks/dtos"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Routes struct {
-	stockService *services.StockService
+type StockRoutes struct {
+	stockService *StockService
 }
 
-func NewRoutes(stockService *services.StockService) *Routes {
-	return &Routes{stockService: stockService}
+func NewStockRoutes(pool *pgxpool.Pool, queries *db.Queries) *StockRoutes {
+	return &StockRoutes{
+		stockService: NewStockService(queries),
+	}
 }
 
-func (rt *Routes) RegisterRoutes(r *gin.Engine) {
+func (rt *StockRoutes) RegisterRoutes(r *gin.Engine) {
 	v1 := r.Group("/v1")
 	{
 		v1.GET("/stocks", rt.getStocks)
@@ -25,7 +28,7 @@ func (rt *Routes) RegisterRoutes(r *gin.Engine) {
 	}
 }
 
-func (rt *Routes) getStocks(c *gin.Context) {
+func (rt *StockRoutes) getStocks(c *gin.Context) {
 	var filters dtos.StockFilters
 	if err := c.ShouldBindQuery(&filters); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -34,17 +37,17 @@ func (rt *Routes) getStocks(c *gin.Context) {
 
 	result, err := rt.stockService.GetStocks(c.Request.Context(), filters)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(err.StatusCode(), gin.H{"error": err.Error()})
 		return
 	}
 
 	c.JSON(http.StatusOK, result)
 }
 
-func (rt *Routes) getFilters(c *gin.Context) {
+func (rt *StockRoutes) getFilters(c *gin.Context) {
 	result, err := rt.stockService.GetFilters(c.Request.Context())
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(err.StatusCode(), gin.H{"error": err.Error()})
 		return
 	}
 

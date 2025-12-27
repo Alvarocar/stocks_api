@@ -6,9 +6,8 @@ import (
 	"log"
 
 	"stocks_api/db"
-	"stocks_api/routes"
-	"stocks_api/services"
-	"stocks_api/shared"
+	"stocks_api/setup"
+	"stocks_api/stocks"
 
 	"github.com/gin-gonic/gin"
 )
@@ -16,17 +15,14 @@ import (
 func main() {
 	ctx := context.Background()
 
-	// Load configuration
-	config, err := shared.LoadConfig()
+	config, err := setup.LoadConfig()
 	if err != nil {
 		log.Fatalf("Failed to load configuration: %v", err)
 	}
 
-	// Set Gin mode
 	gin.SetMode(config.GinMode)
 
-	// Initialize database connection pool
-	pool, err := shared.NewDBPool(ctx, config.DatabaseURL)
+	pool, err := setup.NewDBPool(ctx, config.DatabaseURL)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -34,19 +30,15 @@ func main() {
 
 	log.Println("Successfully connected to database")
 
-	// Initialize queries
 	queries := db.New(pool)
 
-	// Initialize services
-	stockService := services.NewStockService(queries)
-
-	// Initialize Gin router
 	r := gin.Default()
 
-	// Register routes
-	routesHandler := routes.NewRoutes(stockService)
-	routesHandler.RegisterRoutes(r)
+	setup.SetupCORS(r, config.AllowOrigins)
 
+	setup.SetupRoutes(r,
+		stocks.NewStockRoutes(pool, queries),
+	)
 	// Start server
 	log.Printf("Starting server on port %s", config.Port)
 	if err := r.Run(":" + config.Port); err != nil {

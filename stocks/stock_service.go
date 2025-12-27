@@ -1,12 +1,12 @@
-package services
+package stocks
 
 import (
 	"context"
 	"strings"
 
 	"stocks_api/db"
-	"stocks_api/dtos"
 	"stocks_api/shared"
+	"stocks_api/stocks/dtos"
 )
 
 type StockService struct {
@@ -17,11 +17,11 @@ func NewStockService(queries *db.Queries) *StockService {
 	return &StockService{queries: queries}
 }
 
-func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters) (*dtos.StockListResponse, error) {
+func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters) (*dtos.StockListResponse, *shared.StockError) {
 	filters.SetDefaults()
 
-	// Pedimos un registro extra para saber si hay más páginas
 	params := db.GetStocksParams{
+		// Add 1 to limit to check if there are more records
 		Limit: int32(filters.Limit + 1),
 	}
 
@@ -50,13 +50,13 @@ func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters)
 
 	stocks, err := s.queries.GetStocks(ctx, params)
 	if err != nil {
-		return nil, err
+		return nil, shared.NewNotFoundError("No se encontraron acciones con los filtros proporcionados")
 	}
 
-	// Determinar si hay más páginas
+	// are there more records?
 	hasMore := len(stocks) > filters.Limit
 	if hasMore {
-		stocks = stocks[:filters.Limit] // Quitar el registro extra
+		stocks = stocks[:filters.Limit] // remove the extra record
 	}
 
 	response := &dtos.StockListResponse{
@@ -91,7 +91,6 @@ func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters)
 		}
 	}
 
-	// Si hay más páginas, establecer el cursor del último registro
 	if hasMore && len(response.Data) > 0 {
 		lastID := response.Data[len(response.Data)-1].ID
 		response.NextPage = &lastID
@@ -100,12 +99,7 @@ func (s *StockService) GetStocks(ctx context.Context, filters dtos.StockFilters)
 	return response, nil
 }
 
-func (s *StockService) GetFilters(ctx context.Context) (*dtos.FiltersResponse, error) {
-
-	response := &dtos.FiltersResponse{
-		Actions: shared.AllActions[:],
-		Ratings: shared.AllRatings[:],
-	}
-
+func (s *StockService) GetFilters(ctx context.Context) (*dtos.StockFiltersResponse, *shared.StockError) {
+	response := dtos.NewStockFiltersResponse()
 	return response, nil
 }

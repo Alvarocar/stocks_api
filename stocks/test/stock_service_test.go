@@ -3,7 +3,7 @@ package services
 import (
 	"testing"
 
-	"stocks_api/dtos"
+	"stocks_api/stocks/dtos"
 
 	"github.com/stretchr/testify/assert"
 )
