@@ -31,26 +31,14 @@ CREATE TYPE rating_type AS ENUM (
     'Neutral'
 );
 
-CREATE TABLE company (
-    id int PRIMARY KEY,
-    name VARCHAR(200)
-);
-
-CREATE TABLE ticker (
-    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    symbol char(6),
-    company_id int,
-    CONSTRAINT fk_ticker_company FOREIGN KEY (company_id) REFERENCES company(id)
-);
-
-CREATE TABLE price_target_event (
-    id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    ticker_id int NOT NULL,
-    action action_type NOT NULL,
-    target_from DECIMAL(12, 2),
-    target_to DECIMAL(12, 2),
-    rating_from rating_type,
-    rating_to rating_type,
-    time TIMESTAMP WITH TIME ZONE NOT NULL,
-    CONSTRAINT fk_price_target_event_ticker FOREIGN KEY (ticker_id) REFERENCES ticker(id)
+create table stock (
+	id int GENERATED ALWAYS AS IDENTITY PRIMARY key,
+	ticker char(6) not null,
+	company varchar(200) not null,
+	action action_type not null,
+	target_from DECIMAL(12, 2),
+	target_to DECIMAL(12, 2),
+	rating_from rating_type,
+	rating_to rating_type,
+	time TIMESTAMP WITH TIME ZONE NOT null
 );
