@@ -9,6 +9,7 @@ type Route interface {
 }
 
 func SetupRoutes(r *gin.Engine, routes ...Route) {
+	r.SetTrustedProxies(nil)
 	for _, route := range routes {
 		route.RegisterRoutes(r)
 	}

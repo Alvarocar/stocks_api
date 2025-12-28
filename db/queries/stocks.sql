@@ -22,3 +22,18 @@ WHERE
     AND (sqlc.narg('rating_to')::rating_type IS NULL OR s.rating_to = sqlc.narg('rating_to')::rating_type)
 ORDER BY s.id ASC
 LIMIT sqlc.arg('limit');
+
+-- name: GetStockByTicker :one
+SELECT 
+    s.id,
+    s.ticker,
+    s.action,
+    s.target_from,
+    s.target_to,
+    s.rating_from,
+    s.rating_to,
+    s.time,
+    s.company
+FROM stock s
+WHERE s.ticker = sqlc.arg('ticker')
+LIMIT 1;

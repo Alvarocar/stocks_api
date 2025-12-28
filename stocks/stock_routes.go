@@ -2,6 +2,7 @@ package stocks
 
 import (
 	"net/http"
+	"strings"
 
 	"stocks_api/db"
 	"stocks_api/stocks/dtos"
@@ -24,6 +25,7 @@ func (rt *StockRoutes) RegisterRoutes(r *gin.Engine) {
 	v1 := r.Group("/v1")
 	{
 		v1.GET("/stocks", rt.getStocks)
+		v1.GET("/stocks/:ticker", rt.getStockDetail)
 		v1.GET("/stocks/filters", rt.getFilters)
 	}
 }
@@ -46,6 +48,17 @@ func (rt *StockRoutes) getStocks(c *gin.Context) {
 
 func (rt *StockRoutes) getFilters(c *gin.Context) {
 	result, err := rt.stockService.GetFilters(c.Request.Context())
+	if err != nil {
+		c.JSON(err.StatusCode(), gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
+}
+
+func (rt *StockRoutes) getStockDetail(c *gin.Context) {
+	ticker := strings.ToUpper(c.Param("ticker"))
+	result, err := rt.stockService.GetStockDetail(c.Request.Context(), ticker)
 	if err != nil {
 		c.JSON(err.StatusCode(), gin.H{"error": err.Error()})
 		return

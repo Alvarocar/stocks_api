@@ -103,3 +103,40 @@ func (s *StockService) GetFilters(ctx context.Context) (*dtos.StockFiltersRespon
 	response := dtos.NewStockFiltersResponse()
 	return response, nil
 }
+
+func (s *StockService) GetStockDetail(ctx context.Context, ticker string) (*dtos.StockResponse, *shared.StockError) {
+	stock, err := s.queries.GetStockByTicker(ctx, ticker)
+	if err != nil {
+		return nil, shared.NewNotFoundError("Acción no encontrada")
+	}
+
+	var response = &dtos.StockResponse{
+		ID:          int(stock.ID),
+		Symbol:      stock.Ticker,
+		CompanyName: stock.Company,
+		Action:      string(stock.Action),
+		Time:        stock.Time.Time,
+	}
+
+	if stock.TargetFrom.Valid {
+		val := float64(stock.TargetFrom.Int.Int64()) / 100
+		response.TargetFrom = &val
+	}
+
+	if stock.TargetTo.Valid {
+		val := float64(stock.TargetTo.Int.Int64()) / 100
+		response.TargetTo = &val
+	}
+
+	if stock.RatingFrom.Valid {
+		rating := string(stock.RatingFrom.RatingType)
+		response.RatingFrom = &rating
+	}
+
+	if stock.RatingTo.Valid {
+		rating := string(stock.RatingTo.RatingType)
+		response.RatingTo = &rating
+	}
+
+	return response, nil
+}
