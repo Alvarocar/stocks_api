@@ -42,3 +42,11 @@ create table stock (
 	rating_to rating_type,
 	time TIMESTAMP WITH TIME ZONE NOT null
 );
+
+CREATE TABLE stock_recommendation (
+    id              int GENERATED ALWAYS AS IDENTITY PRIMARY key,
+    stock_id        int,
+    final_score     NUMERIC(5,2),
+    scored_at       TIMESTAMP DEFAULT now(),
+    CONSTRAINT fk_stock_recommendation_stock FOREIGN KEY (stock_id) REFERENCES stock(id)
+);

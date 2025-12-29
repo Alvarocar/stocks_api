@@ -27,6 +27,7 @@ func (rt *StockRoutes) RegisterRoutes(r *gin.Engine) {
 		v1.GET("/stocks", rt.getStocks)
 		v1.GET("/stocks/:ticker", rt.getStockDetail)
 		v1.GET("/stocks/filters", rt.getFilters)
+		v1.GET("/stocks/recommendations", rt.GetStockRecommendation)
 	}
 }
 
@@ -64,5 +65,15 @@ func (rt *StockRoutes) getStockDetail(c *gin.Context) {
 		return
 	}
 
+	c.JSON(http.StatusOK, result)
+}
+
+func (rt *StockRoutes) GetStockRecommendation(c *gin.Context) {
+	limit := 10
+	result, err := rt.stockService.GetStockRecommendations(c.Request.Context(), limit)
+	if err != nil {
+		c.JSON(err.StatusCode(), gin.H{"error": err.Error()})
+		return
+	}
 	c.JSON(http.StatusOK, result)
 }

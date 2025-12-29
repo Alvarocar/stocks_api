@@ -140,3 +140,39 @@ func (s *StockService) GetStockDetail(ctx context.Context, ticker string) (*dtos
 
 	return response, nil
 }
+
+func (s *StockService) GetStockRecommendations(ctx context.Context, limit int) (*[]dtos.StockResponse, *shared.StockError) {
+	recommendations, err := s.queries.GetStockRecommendation(ctx, int32(limit))
+	if err != nil {
+		return nil, shared.NewNotFoundError("No se encontraron recomendaciones de acciones")
+	}
+
+	var response []dtos.StockResponse
+	for _, stock := range recommendations {
+		stockResp := dtos.StockResponse{
+			ID:          int(stock.ID),
+			Symbol:      strings.TrimSpace(stock.Ticker),
+			CompanyName: stock.Company,
+			Action:      string(stock.Action),
+			Time:        stock.Time.Time,
+		}
+		if stock.TargetFrom.Valid {
+			val := float64(stock.TargetFrom.Int.Int64()) / 100
+			stockResp.TargetFrom = &val
+		}
+		if stock.TargetTo.Valid {
+			val := float64(stock.TargetTo.Int.Int64()) / 100
+			stockResp.TargetTo = &val
+		}
+		if stock.RatingFrom.Valid {
+			rating := string(stock.RatingFrom.RatingType)
+			stockResp.RatingFrom = &rating
+		}
+		if stock.RatingTo.Valid {
+			rating := string(stock.RatingTo.RatingType)
+			stockResp.RatingTo = &rating
+		}
+		response = append(response, stockResp)
+	}
+	return &response, nil
+}

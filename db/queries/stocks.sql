@@ -37,3 +37,20 @@ SELECT
 FROM stock s
 WHERE s.ticker = sqlc.arg('ticker')
 LIMIT 1;
+
+
+-- name: GetStockRecommendation :many
+SELECT 
+    s.id,
+    s.ticker,
+    s.action,
+    s.target_from,
+    s.target_to,
+    s.rating_from,
+    s.rating_to,
+    s.time,
+    s.company
+FROM stock_recommendation sr
+join stock s on sr.stock_id = s.id
+ORDER BY sr.final_score DESC
+LIMIT sqlc.arg('limit');
